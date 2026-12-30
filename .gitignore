@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.pyo
+*.db
+*.db-wal
+*.db-shm
+.env
+.env.*
+mobile/node_modules/
+mobile/android/
+mobile/ios/
+*.jks
+*.keystore
+.DS_Store

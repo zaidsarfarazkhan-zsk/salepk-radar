@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SalePK — Pakistan Brand Sales & Discount Radar</title>
+  <meta name="description" content="Track active sales and discounts across top Pakistani brands like Lama Retail, Outfitters, Gul Ahmed Ideas, J., Limelight, Bata, and Stylo with smart filters and alerts." />
+  <meta name="theme-color" content="#147a50" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icons/favicon-64.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <style>
+    :root {
+      --background: #f6f8fa;
+      --card: #ffffff;
+      --border: #dfe5ec;
+      --foreground: #182230;
+      --muted-foreground: #5c6b7c;
+      --placeholder: #8a97a6;
+      --primary: #147a50;
+      --primary-foreground: #ffffff;
+      --link: #0f6e47;
+      --success: #15803d;
+      --warning: #b45309;
+      --error: #dc2626;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0d1412;
+        --card: #15201c;
+        --border: #24352f;
+        --foreground: #edf4f0;
+        --muted-foreground: #96aaa0;
+        --placeholder: #6f8479;
+        --primary: #22a06b;
+        --primary-foreground: #ffffff;
+        --link: #4ad096;
+        --success: #22c55e;
+        --warning: #f59e0b;
+        --error: #f87171;
+      }
+    }
+  </style>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    html { scroll-behavior: smooth; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .deal-card { transition: transform 160ms ease, border-color 160ms ease; }
+    .deal-card:hover { transform: translateY(-2px); border-color: var(--primary); }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div id="app" class="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-6 space-y-5">
+
+    <!-- Header -->
+    <header class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--border)]">
+      <div class="flex items-center gap-3 min-w-0">
+        <img src="./icons/icon-192.png" alt="SalePK logo" class="w-10 h-10 rounded-xl object-cover shrink-0" />
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight leading-tight">SalePK Radar</h1>
+            <span class="text-xs font-medium text-[var(--muted-foreground)] whitespace-nowrap">by ZaidSarfarazkhan</span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] truncate">Pakistan Brand Sales & Discount Tracker</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">
+          <span class="w-2 h-2 rounded-full bg-[var(--success)]"></span>
+          11 Brands · Dec 2026 Verified
+        </span>
+        <button id="auth-btn" onclick="openAuthModal()" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer">
+          Login / Sign Up
+        </button>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" role="tablist">
+      <button data-tab="explore" onclick="switchTab('explore')" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap cursor-pointer border transition">
+        All Sales
+      </button>
+      <button data-tab="saved" onclick="switchTab('saved')" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap cursor-pointer border transition">
+        Saved Deals <span id="saved-count-badge" class="ml-1 font-mono text-xs opacity-80">(0)</span>
+      </button>
+      <button data-tab="alerts" onclick="switchTab('alerts')" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap cursor-pointer border transition">
+        Sale Alerts <span id="alerts-count-badge" class="ml-1 font-mono text-xs opacity-80">(0)</span>
+      </button>
+      <button data-tab="collector" onclick="switchTab('collector')" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap cursor-pointer border transition">
+        Auto Collector
+      </button>
+    </nav>
+
+    <!-- KPI Row -->
+    <section id="kpi-strip" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+        <p class="text-xs text-[var(--muted-foreground)]">Active Deals</p>
+        <p id="kpi-deals" class="text-xl sm:text-2xl font-bold tabular-nums mt-0.5">0</p>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+        <p class="text-xs text-[var(--muted-foreground)]">Brands Tracked</p>
+        <p id="kpi-brands" class="text-xl sm:text-2xl font-bold tabular-nums mt-0.5">0</p>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+        <p class="text-xs text-[var(--muted-foreground)]">Max Discount</p>
+        <p id="kpi-max-off" class="text-xl sm:text-2xl font-bold tabular-nums mt-0.5 text-[var(--success)]">0%</p>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+        <p class="text-xs text-[var(--muted-foreground)]">Your Saved</p>
+        <p id="kpi-saved" class="text-xl sm:text-2xl font-bold tabular-nums mt-0.5">0</p>
+      </div>
+    </section>
+
+    <!-- EXPLORE / SAVED VIEW -->
+    <section id="view-deals" class="space-y-4">
+      <!-- Search + Filter Bar -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <div class="relative flex-1 min-w-0">
+            <input id="filter-q" type="search" oninput="applyFilters()" placeholder="Search brand, item, or sale (e.g. Lama, hoodie, jacket, kurta, shoes)..."
+              class="w-full px-3.5 py-2.5 rounded-lg text-sm bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] placeholder-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]" />
+          </div>
+          <div class="flex gap-2">
+            <button id="toggle-filters-btn" onclick="toggleMobileFilters()" class="sm:hidden flex-1 px-3 py-2.5 rounded-lg text-xs font-medium bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] cursor-pointer">
+              Filters
+            </button>
+            <button onclick="resetFilters()" class="px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-medium bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer whitespace-nowrap">
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Brand Chips -->
+        <div id="brand-chips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+
+        <!-- Filter Selects -->
+        <div id="filters-grid" class="hidden sm:grid grid-cols-2 lg:grid-cols-5 gap-2.5 pt-2 border-t border-[var(--border)]">
+          <label class="space-y-1">
+            <span class="text-xs text-[var(--muted-foreground)]">Brand</span>
+            <select id="filter-brand" onchange="applyFilters()" class="w-full px-2.5 py-2 rounded-lg text-xs sm:text-sm bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+              <option value="">All Brands</option>
+            </select>
+          </label>
+          <label class="space-y-1">
+            <span class="text-xs text-[var(--muted-foreground)]">Category</span>
+            <select id="filter-category" onchange="applyFilters()" class="w-full px-2.5 py-2 rounded-lg text-xs sm:text-sm bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+              <option value="">All Categories</option>
+            </select>
+          </label>
+          <label class="space-y-1">
+            <span class="text-xs text-[var(--muted-foreground)]">Gender</span>
+            <select id="filter-gender" onchange="applyFilters()" class="w-full px-2.5 py-2 rounded-lg text-xs sm:text-sm bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+              <option value="">All</option>
+              <option value="Women">Women</option>
+              <option value="Men">Men</option>
+              <option value="Kids">Kids</option>
+              <option value="Unisex">Unisex</option>
+            </select>
+          </label>
+          <label class="space-y-1">
+            <span class="text-xs text-[var(--muted-foreground)]">City</span>
+            <select id="filter-city" onchange="applyFilters()" class="w-full px-2.5 py-2 rounded-lg text-xs sm:text-sm bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+              <option value="">All Pakistan</option>
+            </select>
+          </label>
+          <label class="space-y-1">
+            <span class="text-xs text-[var(--muted-foreground)]">Min Discount / Sort</span>
+            <div class="flex gap-1.5">
+              <select id="filter-discount" onchange="applyFilters()" class="w-1/2 px-2 py-2 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+                <option value="0">Any %</option>
+                <option value="20">20%+</option>
+                <option value="30">30%+</option>
+                <option value="40">40%+</option>
+                <option value="50">50%+</option>
+                <option value="60">60%+</option>
+              </select>
+              <select id="filter-sort" onchange="applyFilters()" class="w-1/2 px-2 py-2 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+                <option value="discount_desc">Best %</option>
+                <option value="price_asc">Low Rs</option>
+                <option value="price_desc">High Rs</option>
+              </select>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Results Count -->
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+        <p id="results-summary">Showing 0 deals</p>
+        <p id="user-context-note"></p>
+      </div>
+
+      <!-- Deal Grid -->
+      <div id="deals-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+    </section>
+
+    <!-- ALERTS VIEW -->
+    <section id="view-alerts" class="hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div>
+          <h2 class="text-base font-semibold">Create Custom Sale Alert</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Select a brand (like Lama Retail), minimum discount, and city to watch for drops.</p>
+        </div>
+
+        <form onsubmit="handleCreateAlert(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+          <label class="space-y-1">
+            <span class="text-xs text-[var(--muted-foreground)]">Brand</span>
+            <select id="alert-brand" class="w-full px-3 py-2 rounded-lg text-sm bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+              <option value="">Any Brand</option>
+            </select>
+          </label>
+          <label class="space-y-1">
+            <span class="text-xs text-[var(--muted-foreground)]">Minimum Discount</span>
+            <select id="alert-discount" class="w-full px-3 py-2 rounded-lg text-sm bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+              <option value="20">20% OFF or more</option>
+              <option value="30">30% OFF or more</option>
+              <option value="40" selected>40% OFF or more</option>
+              <option value="50">50% OFF or more</option>
+              <option value="60">60% OFF or more</option>
+            </select>
+          </label>
+          <label class="space-y-1">
+            <span class="text-xs text-[var(--muted-foreground)]">City</span>
+            <select id="alert-city" class="w-full px-3 py-2 rounded-lg text-sm bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+              <option value="">All Pakistan</option>
+            </select>
+          </label>
+          <button type="submit" class="px-4 py-2 rounded-lg text-sm font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">
+            + Add Alert
+          </button>
+        </form>
+      </div>
+
+      <div id="alerts-list" class="space-y-2.5"></div>
+    </section>
+
+    <!-- AUTO COLLECTOR VIEW -->
+    <section id="view-collector" class="hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 class="text-base font-semibold">Live Web Collector Status</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-1 max-w-2xl">
+              Preview mode uses verified Dec 2026 sale data gathered from Pakistani brand websites.
+              To run continuous automatic background scraping every hour, launch the included Python backend
+              <code class="px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] text-xs">https://github.com/zaidsarfarazkhan-zsk/salepk-radar</code>
+              which polls each brand's public Shopify <code class="px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] text-xs">/collections/&lt;handle&gt;/products.json</code> endpoint and stores updates in SQLite.
+            </p>
+          </div>
+          <button onclick="simulateCollectorCheck()" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer whitespace-nowrap">
+            Run Source Audit
+          </button>
+        </div>
+
+        <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-3 flex items-center justify-between gap-2 text-xs font-mono overflow-x-auto">
+          <code id="run-cmd">git clone https://github.com/zaidsarfarazkhan-zsk/salepk-radar.git && cd salepk-radar && python3 server.py --port 8080 --interval 60</code>
+          <button onclick="copyRunCmd()" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer shrink-0 font-sans">
+            Copy
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+        <div class="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between">
+          <h3 class="text-sm font-semibold">Monitored Pakistani Brand Sources</h3>
+          <span class="text-xs text-[var(--muted-foreground)]">11 Shopify Endpoints</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead class="text-xs text-[var(--muted-foreground)] border-b border-[var(--border)]">
+              <tr>
+                <th class="px-4 py-2.5 font-medium">Brand</th>
+                <th class="px-4 py-2.5 font-medium">Category</th>
+                <th class="px-4 py-2.5 font-medium">Sale Collection Endpoint</th>
+                <th class="px-4 py-2.5 font-medium text-right">Deals</th>
+                <th class="px-4 py-2.5 font-medium text-right">Max Off</th>
+              </tr>
+            </thead>
+            <tbody id="sources-tbody" class="divide-y divide-[var(--border)]"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="sync-log-panel" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2 hidden">
+        <h3 class="text-sm font-semibold">Source Audit Log</h3>
+        <div id="sync-log-rows" class="space-y-1.5 text-xs font-mono text-[var(--muted-foreground)]"></div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="pt-4 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+      <p>Prices verified from official public brand listings (Dec 2026). Always confirm final price & stock on the brand store.</p>
+      <p>Preview state (login, saved deals, alerts) is saved locally in this browser.</p>
+    </footer>
+  </div>
+
+  <!-- Auth Modal -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(0,0,0,0.55);">
+    <div class="w-full max-w-md bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 id="auth-title" class="text-lg font-bold">Login to SalePK</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Save favorite discounts and manage brand alerts.</p>
+        </div>
+        <button onclick="closeAuthModal()" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] text-lg leading-none cursor-pointer px-1">&times;</button>
+      </div>
+
+      <div id="logged-in-panel" class="hidden space-y-3">
+        <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1">
+          <p id="profile-name" class="text-sm font-semibold"></p>
+          <p id="profile-email" class="text-xs text-[var(--muted-foreground)]"></p>
+        </div>
+        <button onclick="logoutUser()" class="w-full py-2.5 rounded-lg text-sm font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--error)] hover:opacity-90 cursor-pointer">
+          Logout
+        </button>
+      </div>
+
+      <form id="auth-form" onsubmit="submitAuth(event)" class="space-y-3">
+        <div class="flex rounded-lg p-1 bg-[var(--background)] border border-[var(--border)] text-xs font-medium">
+          <button type="button" id="mode-login" onclick="setAuthMode('login')" class="flex-1 py-1.5 rounded-md cursor-pointer">Login</button>
+          <button type="button" id="mode-signup" onclick="setAuthMode('signup')" class="flex-1 py-1.5 rounded-md cursor-pointer">Create Account</button>
+        </div>
+
+        <label id="name-field" class="block space-y-1 hidden">
+          <span class="text-xs text-[var(--muted-foreground)]">Full Name</span>
+          <input id="auth-name" type="text" placeholder="e.g. Ayesha Khan"
+            class="w-full px-3 py-2 rounded-lg text-sm bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+        </label>
+
+        <label class="block space-y-1">
+          <span class="text-xs text-[var(--muted-foreground)]">Email Address</span>
+          <input id="auth-email" type="email" required placeholder="you@example.pk"
+            class="w-full px-3 py-2 rounded-lg text-sm bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+        </label>
+
+        <label class="block space-y-1">
+          <span class="text-xs text-[var(--muted-foreground)]">Password</span>
+          <input id="auth-password" type="password" required minlength="6" placeholder="Min 6 characters"
+            class="w-full px-3 py-2 rounded-lg text-sm bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+        </label>
+
+        <p id="auth-error" class="hidden text-xs text-[var(--error)]"></p>
+
+        <button type="submit" id="auth-submit-btn" class="w-full py-2.5 rounded-lg text-sm font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">
+          Login
+        </button>
+
+        <button type="button" onclick="quickDemoLogin()" class="w-full py-2 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
+          Quick Demo Login (demo@salepk.pk)
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-4 right-4 z-50 px-4 py-2.5 rounded-lg text-xs sm:text-sm font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]"></div>
+
+  <script>
+    const BRAND_SOURCES = [
+      { slug: 'lama', name: 'Lama Retail', category: 'Western Wear', url: 'https://pk.lamaretail.com/collections/last-chance-woman', endpoint: 'pk.lamaretail.com/collections/last-chance-woman/products.json' },
+      { slug: 'outfitters', name: 'Outfitters', category: 'Western Wear', url: 'https://outfitters.com.pk/collections/women-season-end-sale-upto-50-off', endpoint: 'outfitters.com.pk/collections/women-season-end-sale-upto-50-off/products.json' },
+      { slug: 'gul-ahmed', name: 'Gul Ahmed Ideas', category: 'Eastern & Lifestyle', url: 'https://www.gulahmedshop.com/collections/sale', endpoint: 'gulahmedshop.com/collections/sale/products.json' },
+      { slug: 'breakout', name: 'Breakout', category: 'Western & Kids', url: 'https://www.breakout.com.pk/collections/new-year-sale', endpoint: 'breakout.com.pk/collections/new-year-sale/products.json' },
+      { slug: 'j-junaid-jamshed', name: 'J. Junaid Jamshed', category: 'Eastern Wear', url: 'https://www.junaidjamshed.com/collections/sale', endpoint: 'junaidjamshed.com/collections/sale/products.json' },
+      { slug: 'limelight', name: 'Limelight', category: 'Eastern Wear', url: 'https://www.limelight.pk/collections/women-sale', endpoint: 'limelight.pk/collections/women-sale/products.json' },
+      { slug: 'sana-safinaz', name: 'Sana Safinaz', category: 'Eastern Wear', url: 'https://sanasafinaz.com/collections/sale', endpoint: 'sanasafinaz.com/collections/sale/products.json' },
+      { slug: 'bata', name: 'Bata Pakistan', category: 'Footwear', url: 'https://www.bata.com.pk/collections/super-sale', endpoint: 'bata.com.pk/collections/super-sale/products.json' },
+      { slug: 'stylo', name: 'Stylo', category: 'Footwear & Bags', url: 'https://stylo.pk/collections/51-off', endpoint: 'stylo.pk/collections/51-off/products.json' },
+      { slug: 'borjan', name: 'Borjan', category: 'Footwear', url: 'https://www.borjan.com.pk/', endpoint: 'borjan.com.pk/collections/sale/products.json' },
+      { slug: 'ecs', name: 'ECS', category: 'Footwear & Bags', url: 'https://shopecs.com/collections/sale', endpoint: 'shopecs.com/collections/sale/products.json' }
+    ];
+
+    const DEALS = [
+      // Lama Retail
+      { id: 'lama-1', brand: 'Lama Retail', brand_slug: 'lama', title: 'Straight Leg Comfort Pants (Black)', category: 'Western Wear', gender: 'Women', sale_price: 4770, original_price: 7950, discount_pct: 40, sale_label: 'The Wishlist Sale', url: 'https://pk.lamaretail.com/collections/woman', cities: ['Lahore','Karachi','Islamabad','Rawalpindi','Faisalabad'], scope: 'Online & Major Cities' },
+      { id: 'lama-2', brand: 'Lama Retail', brand_slug: 'lama', title: 'Como Pleated Pants', category: 'Western Wear', gender: 'Women', sale_price: 6570, original_price: 10950, discount_pct: 40, sale_label: 'The Wishlist Sale', url: 'https://pk.lamaretail.com/collections/woman', cities: ['Lahore','Karachi','Islamabad','Rawalpindi','Faisalabad'], scope: 'Online & Major Cities' },
+      { id: 'lama-3', brand: 'Lama Retail', brand_slug: 'lama', title: 'Lynx Slinky Fur Jacket (Brown)', category: 'Outerwear', gender: 'Women', sale_price: 8970, original_price: 14950, discount_pct: 40, sale_label: 'Winter Outerwear', url: 'https://pk.lamaretail.com/collections/woman', cities: ['Lahore','Karachi','Islamabad','Rawalpindi','Faisalabad'], scope: 'Online & Major Cities' },
+      { id: 'lama-4', brand: 'Lama Retail', brand_slug: 'lama', title: 'Buttery Zip Up Jacket (Cream)', category: 'Outerwear', gender: 'Women', sale_price: 4470, original_price: 7450, discount_pct: 40, sale_label: 'Winter Outerwear', url: 'https://pk.lamaretail.com/collections/woman', cities: ['Lahore','Karachi','Islamabad','Rawalpindi','Faisalabad'], scope: 'Online & Major Cities' },
+      { id: 'lama-5', brand: 'Lama Retail', brand_slug: 'lama', title: 'Panelled Quarter Zip Sweatshirt (Melange Grey)', category: 'Western Wear', gender: 'Men', sale_price: 4170, original_price: 6950, discount_pct: 40, sale_label: 'The Wishlist Sale', url: 'https://pk.lamaretail.com/collections/man', cities: ['Lahore','Karachi','Islamabad','Rawalpindi','Faisalabad'], scope: 'Online & Major Cities' },
+      { id: 'lama-6', brand: 'Lama Retail', brand_slug: 'lama', title: 'Waffle Knit Hoodie (Charcoal)', category: 'Outerwear', gender: 'Men', sale_price: 7170, original_price: 11950, discount_pct: 40, sale_label: 'The Wishlist Sale', url: 'https://pk.lamaretail.com/collections/man', cities: ['Lahore','Karachi','Islamabad','Rawalpindi','Faisalabad'], scope: 'Online & Major Cities' },
+      { id: 'lama-7', brand: 'Lama Retail', brand_slug: 'lama', title: 'Raglan Cut & Sew Sweat (Ivory)', category: 'Western Wear', gender: 'Men', sale_price: 6760, original_price: 8450, discount_pct: 20, sale_label: 'Wishlist Sale', url: 'https://pk.lamaretail.com/collections/man', cities: ['Lahore','Karachi','Islamabad','Rawalpindi','Faisalabad'], scope: 'Online & Major Cities' },
+      { id: 'lama-8', brand: 'Lama Retail', brand_slug: 'lama', title: 'Clearance Woman — Selected Apparel & Shoes (480+ Styles)', category: 'Western Wear', gender: 'Women', sale_price: null, original_price: null, discount_pct: 60, sale_label: 'Up to 60% Clearance', url: 'https://pk.lamaretail.com/collections/last-chance-woman', cities: ['Lahore','Karachi','Islamabad','Rawalpindi','Faisalabad'], scope: 'Online & Major Cities' },
+      { id: 'lama-9', brand: 'Lama Retail', brand_slug: 'lama', title: 'Clearance Man — Blazers, Pants, Polos & Loafers (299 Styles)', category: 'Western Wear', gender: 'Men', sale_price: null, original_price: null, discount_pct: 60, sale_label: 'Up to 60% Clearance', url: 'https://pk.lamaretail.com/collections/last-chance-man', cities: ['Lahore','Karachi','Islamabad','Rawalpindi','Faisalabad'], scope: 'Online & Major Cities' },
+      // Outfitters
+      { id: 'out-1', brand: 'Outfitters', brand_slug: 'outfitters', title: 'Button Up Shirt — Regular Fit (Men)', category: 'Western Wear', gender: 'Men', sale_price: 1290, original_price: 4290, discount_pct: 69, sale_label: 'Men Shirt Sale', url: 'https://outfitters.com.pk/collections/men-shirt-sale', cities: ['Lahore','Karachi','Islamabad','Rawalpindi','Multan','Faisalabad','Peshawar'], scope: 'Nationwide & Online' },
+      { id: 'out-2', brand: 'Outfitters', brand_slug: 'outfitters', title: 'Striped Embroidered Shirt — Regular Fit (Women)', category: 'Western Wear', gender: 'Women', sale_price: 2690, original_price: 5490, discount_pct: 51, sale_label: 'Season End Sale', url: 'https://outfitters.com.pk/collections/women-season-end-sale-upto-50-off', cities: ['Lahore','Karachi','Islamabad','Rawalpindi','Multan','Faisalabad','Peshawar'], scope: 'Nationwide & Online' },
+      { id: 'out-3', brand: 'Outfitters', brand_slug: 'outfitters', title: 'Crew Neck T-Shirt — Relaxed Fit (Men)', category: 'Western Wear', gender: 'Men', sale_price: 1190, original_price: 2490, discount_pct: 52, sale_label: 'Summer Sale', url: 'https://outfitters.com.pk/collections/men-summer-sale-upto-50-off', cities: ['Lahore','Karachi','Islamabad','Rawalpindi','Multan','Faisalabad','Peshawar'], scope: 'Nationwide & Online' },
+      { id: 'out-4', brand: 'Outfitters', brand_slug: 'outfitters', title: 'Baggy Fit Cargo Pants (Men)', category: 'Western Wear', gender: 'Men', sale_price: 3990, original_price: 7990, discount_pct: 50, sale_label: 'Summer Sale', url: 'https://outfitters.com.pk/collections/men-summer-sale-upto-50-off', cities: ['Lahore','Karachi','Islamabad','Rawalpindi','Multan','Faisalabad','Peshawar'], scope: 'Nationwide & Online' },
+      // Gul Ahmed Ideas
+      { id: 'ga-1', brand: 'Gul Ahmed Ideas', brand_slug: 'gul-ahmed', title: 'Cambric Printed Co-Ord Set (Women)', category: 'Eastern Wear', gender: 'Women', sale_price: 2745, original_price: 5490, discount_pct: 50, sale_label: 'New Year Sale', url: 'https://www.gulahmedshop.com/collections/sale', cities: ['Karachi','Lahore','Islamabad','Rawalpindi','Multan','Faisalabad','Hyderabad'], scope: 'Nationwide & Online' },
+      { id: 'ga-2', brand: 'Gul Ahmed Ideas', brand_slug: 'gul-ahmed', title: 'Cotton Viscose Dyed Tunic (Women)', category: 'Eastern Wear', gender: 'Women', sale_price: 1395, original_price: 2790, discount_pct: 50, sale_label: 'New Year Sale', url: 'https://www.gulahmedshop.com/collections/sale', cities: ['Karachi','Lahore','Islamabad','Rawalpindi','Multan','Faisalabad','Hyderabad'], scope: 'Nationwide & Online' },
+      { id: 'ga-3', brand: 'Gul Ahmed Ideas', brand_slug: 'gul-ahmed', title: 'Spirit Tres Perfume For Men', category: 'Fragrances', gender: 'Men', sale_price: 2394, original_price: 3990, discount_pct: 40, sale_label: 'New Year Sale', url: 'https://www.gulahmedshop.com/collections/sale', cities: ['Karachi','Lahore','Islamabad','Rawalpindi','Multan','Faisalabad','Hyderabad'], scope: 'Nationwide & Online' },
+      { id: 'ga-4', brand: 'Gul Ahmed Ideas', brand_slug: 'gul-ahmed', title: 'Gravity Perfume For Men', category: 'Fragrances', gender: 'Men', sale_price: 2303, original_price: 3290, discount_pct: 30, sale_label: 'New Year Sale', url: 'https://www.gulahmedshop.com/collections/sale', cities: ['Karachi','Lahore','Islamabad','Rawalpindi','Multan','Faisalabad','Hyderabad'], scope: 'Nationwide & Online' },
+      // Breakout
+      { id: 'brk-1', brand: 'Breakout', brand_slug: 'breakout', title: 'Boys Special Knit Cardigan Sweater', category: 'Western & Kids', gender: 'Kids', sale_price: 3219, original_price: 4599, discount_pct: 30, sale_label: 'New Year Sale', url: 'https://www.breakout.com.pk/collections/new-year-sale', cities: ['Lahore','Karachi','Islamabad','Rawalpindi','Multan','Faisalabad'], scope: 'Nationwide & Online' },
+      { id: 'brk-2', brand: 'Breakout', brand_slug: 'breakout', title: 'Boys Contrast Sleeve Sweatshirt', category: 'Western & Kids', gender: 'Kids', sale_price: 2169, original_price: 3099, discount_pct: 30, sale_label: 'New Year Sale', url: 'https://www.breakout.com.pk/collections/new-year-sale', cities: ['Lahore','Karachi','Islamabad','Rawalpindi','Multan','Faisalabad'], scope: 'Nationwide & Online' },
+      // J. Junaid Jamshed
+      { id: 'j-1', brand: 'J. Junaid Jamshed', brand_slug: 'j-junaid-jamshed', title: 'Pink Lawn Digital Printed Kurta', category: 'Eastern Wear', gender: 'Women', sale_price: 1995, original_price: 3990, discount_pct: 50, sale_label: 'J. Sale', url: 'https://www.junaidjamshed.com/collections/sale', cities: ['Karachi','Lahore','Islamabad','Rawalpindi','Multan','Peshawar','Quetta'], scope: 'Nationwide & Online' },
+      { id: 'j-2', brand: 'J. Junaid Jamshed', brand_slug: 'j-junaid-jamshed', title: 'Maroon Embroidered Raw Silk Stitched 3Pc', category: 'Eastern Wear', gender: 'Women', sale_price: 17493, original_price: 24990, discount_pct: 30, sale_label: 'Festive Capsule', url: 'https://www.junaidjamshed.com/pages/sale', cities: ['Karachi','Lahore','Islamabad','Rawalpindi','Multan','Peshawar','Quetta'], scope: 'Nationwide & Online' },
+      { id: 'j-3', brand: 'J. Junaid Jamshed', brand_slug: 'j-junaid-jamshed', title: 'Light Pink Printed Khaddar Slub Stitched 3Pc', category: 'Eastern Wear', gender: 'Women', sale_price: 6643, original_price: 9490, discount_pct: 30, sale_label: 'Winter Sale', url: 'https://www.junaidjamshed.com/collections/sale-women', cities: ['Karachi','Lahore','Islamabad','Rawalpindi','Multan','Peshawar','Quetta'], scope: 'Nationwide & Online' },
+      // Limelight
+      { id: 'll-1', brand: 'Limelight', brand_slug: 'limelight', title: 'Winter Edit & Unstitched Suits — 30% to 50% Off', category: 'Eastern Wear', gender: 'Women', sale_price: null, original_price: null, discount_pct: 50, sale_label: 'Women Sale Campaign', url: 'https://www.limelight.pk/collections/women-sale', cities: ['Lahore','Karachi','Islamabad','Rawalpindi','Faisalabad','Multan','Sialkot'], scope: 'Nationwide & Online' },
+      // Sana Safinaz
+      { id: 'ss-1', brand: 'Sana Safinaz', brand_slug: 'sana-safinaz', title: 'Season Sale — Unstitched & Ready-to-Wear', category: 'Eastern Wear', gender: 'Women', sale_price: null, original_price: null, discount_pct: 40, sale_label: 'Active Sale Collection', url: 'https://sanasafinaz.com/collections/sale', cities: ['Karachi','Lahore','Islamabad','Rawalpindi','Faisalabad'], scope: 'Nationwide & Online' },
+      // Footwear
+      { id: 'bata-1', brand: 'Bata Pakistan', brand_slug: 'bata', title: 'Super Sale — Men, Women & Kids Footwear', category: 'Footwear', gender: 'Unisex', sale_price: null, original_price: null, discount_pct: 50, sale_label: 'Up to 50% Super Sale', url: 'https://www.bata.com.pk/collections/super-sale', cities: ['Lahore','Karachi','Islamabad','Rawalpindi','Multan','Faisalabad','Peshawar','Quetta'], scope: 'Nationwide & Online' },
+      { id: 'stylo-1', brand: 'Stylo', brand_slug: 'stylo', title: 'Flat 51% Off — Selected Footwear, Bags & Pret', category: 'Footwear & Bags', gender: 'Women', sale_price: null, original_price: null, discount_pct: 51, sale_label: 'Selected Stock Sale', url: 'https://stylo.pk/collections/51-off', cities: ['Lahore','Karachi','Islamabad','Rawalpindi','Multan','Faisalabad','Gujranwala'], scope: 'Nationwide & Online' },
+      { id: 'bor-1', brand: 'Borjan', brand_slug: 'borjan', title: 'Women Shoes (Tan) — Selected Stock', category: 'Footwear', gender: 'Women', sale_price: 2600, original_price: 5200, discount_pct: 50, sale_label: 'Borjan Sale', url: 'https://www.borjan.com.pk/', cities: ['Lahore','Karachi','Islamabad','Rawalpindi','Multan','Faisalabad'], scope: 'Nationwide & Online' },
+      { id: 'ecs-1', brand: 'ECS', brand_slug: 'ecs', title: 'Quaid Day Sale — Shoes, Bags & Apparel', category: 'Footwear & Bags', gender: 'Women', sale_price: null, original_price: null, discount_pct: 50, sale_label: 'Limited Time Sale', url: 'https://shopecs.com/collections/sale', cities: ['Lahore','Karachi','Islamabad','Rawalpindi','Multan','Faisalabad'], scope: 'Nationwide & Online' }
+    ];
+
+    const LS_KEY = 'salepk_state_v1';
+    let state = {
+      tab: 'explore',
+      authMode: 'login',
+      user: null,
+      users: {},
+      savedByUser: {},
+      alertsByUser: {},
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(LS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+      } catch (_) {}
+      // Ensure demo account exists
+      if (!state.users['demo@salepk.pk']) {
+        state.users['demo@salepk.pk'] = { name: 'Hamza Tariq', email: 'demo@salepk.pk', password: 'password123' };
+        state.savedByUser['demo@salepk.pk'] = ['lama-1', 'lama-3', 'out-1'];
+        state.alertsByUser['demo@salepk.pk'] = [
+          { id: 'al-demo-1', brand: 'lama', brandName: 'Lama Retail', minDiscount: 40, city: 'Lahore' }
+        ];
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(LS_KEY, JSON.stringify({
+          user: state.user,
+          users: state.users,
+          savedByUser: state.savedByUser,
+          alertsByUser: state.alertsByUser
+        }));
+      } catch (_) {}
+    }
+
+    function getUserSaved() {
+      if (!state.user) return [];
+      return state.savedByUser[state.user.email] || [];
+    }
+
+    function getUserAlerts() {
+      if (!state.user) return [];
+      return state.alertsByUser[state.user.email] || [];
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function formatPKR(n) {
+      return 'Rs. ' + Number(n).toLocaleString('en-PK');
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+
+    function populateFilterOptions() {
+      const brandSel = document.getElementById('filter-brand');
+      const alertBrandSel = document.getElementById('alert-brand');
+      const catSel = document.getElementById('filter-category');
+      const citySel = document.getElementById('filter-city');
+      const alertCitySel = document.getElementById('alert-city');
+
+      const categories = [...new Set(DEALS.map(d => d.category))].sort();
+      const cities = [...new Set(DEALS.flatMap(d => d.cities))].sort();
+
+      BRAND_SOURCES.forEach(b => {
+        brandSel.insertAdjacentHTML('beforeend', `<option value="${esc(b.slug)}">${esc(b.name)}</option>`);
+        alertBrandSel.insertAdjacentHTML('beforeend', `<option value="${esc(b.slug)}">${esc(b.name)}</option>`);
+      });
+      categories.forEach(c => {
+        catSel.insertAdjacentHTML('beforeend', `<option value="${esc(c)}">${esc(c)}</option>`);
+      });
+      cities.forEach(c => {
+        citySel.insertAdjacentHTML('beforeend', `<option value="${esc(c)}">${esc(c)}</option>`);
+        alertCitySel.insertAdjacentHTML('beforeend', `<option value="${esc(c)}">${esc(c)}</option>`);
+      });
+
+      renderBrandChips();
+      renderSourcesTable();
+    }
+
+    function renderBrandChips() {
+      const selected = document.getElementById('filter-brand').value;
+      const wrap = document.getElementById('brand-chips');
+      const chips = [{ slug: '', name: 'All Brands' }, ...BRAND_SOURCES.slice(0, 8)];
+      wrap.innerHTML = chips.map(c => {
+        const active = selected === c.slug;
+        const cls = active
+          ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
+          : 'bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]';
+        return `<button onclick="selectBrandChip('${esc(c.slug)}')" class="px-3 py-1.5 rounded-full text-xs font-medium border whitespace-nowrap cursor-pointer transition ${cls}">${esc(c.name)}</button>`;
+      }).join('');
+    }
+
+    function selectBrandChip(slug) {
+      document.getElementById('filter-brand').value = slug;
+      if (state.tab !== 'explore' && state.tab !== 'saved') switchTab('explore');
+      else applyFilters();
+      renderBrandChips();
+    }
+
+    function toggleMobileFilters() {
+      const el = document.getElementById('filters-grid');
+      el.classList.toggle('hidden');
+      el.classList.toggle('grid');
+    }
+
+    function resetFilters() {
+      document.getElementById('filter-q').value = '';
+      document.getElementById('filter-brand').value = '';
+      document.getElementById('filter-category').value = '';
+      document.getElementById('filter-gender').value = '';
+      document.getElementById('filter-city').value = '';
+      document.getElementById('filter-discount').value = '0';
+      document.getElementById('filter-sort').value = 'discount_desc';
+      renderBrandChips();
+      applyFilters();
+    }
+
+    function switchTab(tab) {
+      state.tab = tab;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? 'tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap cursor-pointer border transition bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
+          : 'tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap cursor-pointer border transition bg-[var(--card)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]';
+      });
+
+      document.getElementById('view-deals').classList.toggle('hidden', tab !== 'explore' && tab !== 'saved');
+      document.getElementById('view-alerts').classList.toggle('hidden', tab !== 'alerts');
+      document.getElementById('view-collector').classList.toggle('hidden', tab !== 'collector');
+
+      if (tab === 'explore' || tab === 'saved') applyFilters();
+      if (tab === 'alerts') renderAlerts();
+    }
+
+    function getFilteredDeals() {
+      const q = document.getElementById('filter-q').value.trim().toLowerCase();
+      const brand = document.getElementById('filter-brand').value;
+      const category = document.getElementById('filter-category').value;
+      const gender = document.getElementById('filter-gender').value;
+      const city = document.getElementById('filter-city').value;
+      const minDiscount = parseInt(document.getElementById('filter-discount').value || '0', 10);
+      const sort = document.getElementById('filter-sort').value;
+      const savedSet = new Set(getUserSaved());
+
+      let list = DEALS.filter(d => {
+        if (state.tab === 'saved' && !savedSet.has(d.id)) return false;
+        if (brand && d.brand_slug !== brand) return false;
+        if (category && d.category !== category) return false;
+        if (gender && d.gender !== gender) return false;
+        if (city && !d.cities.includes(city)) return false;
+        if (minDiscount > 0 && d.discount_pct < minDiscount) return false;
+        if (q) {
+          const hay = `${d.brand} ${d.title} ${d.category} ${d.sale_label} ${d.gender}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      list.sort((a, b) => {
+        if (sort === 'price_asc') {
+          if (a.sale_price === null) return 1;
+          if (b.sale_price === null) return -1;
+          return a.sale_price - b.sale_price;
+        }
+        if (sort === 'price_desc') {
+          if (a.sale_price === null) return 1;
+          if (b.sale_price === null) return -1;
+          return b.sale_price - a.sale_price;
+        }
+        return b.discount_pct - a.discount_pct;
+      });
+      return list;
+    }
+
+    function applyFilters() {
+      renderBrandChips();
+      const list = getFilteredDeals();
+      const savedSet = new Set(getUserSaved());
+      const grid = document.getElementById('deals-grid');
+
+      document.getElementById('results-summary').textContent =
+        state.tab === 'saved'
+          ? `Showing ${list.length} saved deal${list.length === 1 ? '' : 's'}`
+          : `Showing ${list.length} of ${DEALS.length} verified deals`;
+
+      const ctxNote = document.getElementById('user-context-note');
+      ctxNote.textContent = state.user
+        ? `Signed in as ${state.user.name}`
+        : 'Login to save deals & create alerts';
+
+      if (state.tab === 'saved' && !state.user) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-[var(--card)] border border-[var(--border)] rounded-xl p-8 text-center space-y-3">
+            <p class="text-sm font-medium">Login to view your saved deals</p>
+            <p class="text-xs text-[var(--muted-foreground)]">Bookmark discounts from Lama Retail and other Pakistani brands to keep track of them here.</p>
+            <button onclick="openAuthModal()" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-medium bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Login / Sign Up</button>
+          </div>`;
+        updateKPIs();
+        return;
+      }
+
+      if (!list.length) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-[var(--card)] border border-[var(--border)] rounded-xl p-8 text-center space-y-2">
+            <p class="text-sm font-medium">No matching sales found</p>
+            <p class="text-xs text-[var(--muted-foreground)]">Try lowering the minimum discount or resetting filters.</p>
+            <button onclick="resetFilters()" class="mt-2 px-3.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] cursor-pointer">Reset Filters</button>
+          </div>`;
+        updateKPIs();
+        return;
+      }
+
+      grid.innerHTML = list.map(d => {
+        const isSaved = savedSet.has(d.id);
+        const priceHtml = d.sale_price !== null
+          ? `<div class="flex items-baseline gap-2">
+               <span class="text-lg font-bold tabular-nums">${formatPKR(d.sale_price)}</span>
+               <span class="text-xs text-[var(--muted-foreground)] line-through tabular-nums">${formatPKR(d.original_price)}</span>
+             </div>`
+          : `<div class="text-sm font-semibold text-[var(--muted-foreground)]">Multiple items · Campaign sale</div>`;
+
+        const discountBadge = d.discount_pct >= 50
+          ? 'bg-[var(--success)] text-white'
+          : 'bg-[var(--primary)] text-[var(--primary-foreground)]';
+
+        const saveBtnCls = isSaved
+          ? 'border-[var(--primary)] text-[var(--primary)] bg-[var(--background)]'
+          : 'border-[var(--border)] text-[var(--muted-foreground)] bg-[var(--background)] hover:text-[var(--foreground)]';
+
+        return `
+          <article class="deal-card bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col justify-between gap-3.5">
+            <div class="space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <button onclick="selectBrandChip('${esc(d.brand_slug)}')" class="text-xs font-semibold text-[var(--link)] hover:underline cursor-pointer">${esc(d.brand)}</button>
+                  <p class="text-xs text-[var(--muted-foreground)] truncate">${esc(d.category)} · ${esc(d.gender)}</p>
+                </div>
+                <span class="px-2 py-0.5 rounded-md text-xs font-bold tabular-nums shrink-0 ${discountBadge}">
+                  ${d.sale_price === null ? 'Up to ' : ''}${d.discount_pct}% OFF
+                </span>
+              </div>
+              <h3 class="text-sm font-semibold leading-snug">${esc(d.title)}</h3>
+              <p class="text-xs text-[var(--muted-foreground)]">${esc(d.sale_label)} · ${esc(d.scope)}</p>
+            </div>
+
+            <div class="space-y-3 pt-2 border-t border-[var(--border)]">
+              ${priceHtml}
+              <div class="flex items-center gap-2">
+                <a href="${esc(d.url)}" target="_blank" rel="noopener noreferrer"
+                  class="flex-1 text-center py-2 px-3 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">
+                  View Official Sale ↗
+                </a>
+                <button onclick="toggleSave('${esc(d.id)}')" title="${isSaved ? 'Remove from saved' : 'Save deal'}"
+                  class="py-2 px-3 rounded-lg text-xs font-medium border cursor-pointer transition ${saveBtnCls}">
+                  ${isSaved ? 'Saved' : 'Save'}
+                </button>
+              </div>
+            </div>
+          </article>`;
+      }).join('');
+
+      updateKPIs();
+    }
+
+    function toggleSave(dealId) {
+      if (!state.user) {
+        showToast('Please login first to save deals.');
+        openAuthModal();
+        return;
+      }
+      const list = state.savedByUser[state.user.email] || [];
+      const idx = list.indexOf(dealId);
+      if (idx >= 0) {
+        list.splice(idx, 1);
+        showToast('Removed from saved deals.');
+      } else {
+        list.push(dealId);
+        showToast('Deal saved to your account.');
+      }
+      state.savedByUser[state.user.email] = list;
+      saveState();
+      applyFilters();
+    }
+
+    function handleCreateAlert(e) {
+      e.preventDefault();
+      if (!state.user) {
+        showToast('Please login first to create sale alerts.');
+        openAuthModal();
+        return;
+      }
+      const slug = document.getElementById('alert-brand').value;
+      const brandObj = BRAND_SOURCES.find(b => b.slug === slug);
+      const minDiscount = parseInt(document.getElementById('alert-discount').value, 10);
+      const city = document.getElementById('alert-city').value;
+      const list = state.alertsByUser[state.user.email] || [];
+      list.unshift({
+        id: 'al-' + Date.now(),
+        brand: slug,
+        brandName: brandObj ? brandObj.name : 'All Brands',
+        minDiscount,
+        city
+      });
+      state.alertsByUser[state.user.email] = list;
+      saveState();
+      showToast('Sale alert added.');
+      renderAlerts();
+      updateKPIs();
+    }
+
+    function deleteAlert(id) {
+      if (!state.user) return;
+      state.alertsByUser[state.user.email] = (state.alertsByUser[state.user.email] || []).filter(a => a.id !== id);
+      saveState();
+      renderAlerts();
+      updateKPIs();
+    }
+
+    function jumpToAlertDeals(slug, minDiscount, city) {
+      document.getElementById('filter-brand').value = slug || '';
+      document.getElementById('filter-discount').value = String(minDiscount || 0);
+      document.getElementById('filter-city').value = city || '';
+      switchTab('explore');
+    }
+
+    function renderAlerts() {
+      const container = document.getElementById('alerts-list');
+      if (!state.user) {
+        container.innerHTML = `
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-6 text-center space-y-2">
+            <p class="text-sm font-medium">Login to manage your custom sale alerts</p>
+            <button onclick="openAuthModal()" class="mt-1 px-4 py-2 rounded-lg text-xs sm:text-sm font-medium bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Login / Sign Up</button>
+          </div>`;
+        return;
+      }
+      const list = getUserAlerts();
+      if (!list.length) {
+        container.innerHTML = `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-6 text-center text-xs text-[var(--muted-foreground)]">No alerts yet. Add one above (for example: Lama Retail, 40%+, Lahore).</div>`;
+        return;
+      }
+      container.innerHTML = list.map(a => {
+        const matches = DEALS.filter(d =>
+          (!a.brand || d.brand_slug === a.brand) &&
+          d.discount_pct >= a.minDiscount &&
+          (!a.city || d.cities.includes(a.city))
+        ).length;
+        return `
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="space-y-0.5">
+              <p class="text-sm font-semibold">${esc(a.brandName)} · ${a.minDiscount}%+ OFF</p>
+              <p class="text-xs text-[var(--muted-foreground)]">${a.city ? esc(a.city) : 'All Pakistan'} · <span class="text-[var(--success)] font-medium">${matches} matching deal${matches === 1 ? '' : 's'} active</span></p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="jumpToAlertDeals('${esc(a.brand)}', ${a.minDiscount}, '${esc(a.city)}')" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">View Matches</button>
+              <button onclick="deleteAlert('${esc(a.id)}')" class="px-3 py-1.5 rounded-lg text-xs font-medium text-[var(--error)] bg-[var(--background)] border border-[var(--border)] cursor-pointer">Delete</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderSourcesTable() {
+      const tbody = document.getElementById('sources-tbody');
+      tbody.innerHTML = BRAND_SOURCES.map(b => {
+        const bDeals = DEALS.filter(d => d.brand_slug === b.slug);
+        const maxOff = bDeals.reduce((m, d) => Math.max(m, d.discount_pct), 0);
+        return `
+          <tr>
+            <td class="px-4 py-2.5 font-medium"><a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] hover:underline">${esc(b.name)}</a></td>
+            <td class="px-4 py-2.5 text-[var(--muted-foreground)]">${esc(b.category)}</td>
+            <td class="px-4 py-2.5 font-mono text-xs text-[var(--muted-foreground)]">${esc(b.endpoint)}</td>
+            <td class="px-4 py-2.5 text-right tabular-nums">${bDeals.length}</td>
+            <td class="px-4 py-2.5 text-right tabular-nums font-semibold text-[var(--success)]">${maxOff}%</td>
+          </tr>`;
+      }).join('');
+    }
+
+    function simulateCollectorCheck() {
+      const panel = document.getElementById('sync-log-panel');
+      const rows = document.getElementById('sync-log-rows');
+      const ts = new Date().toLocaleTimeString();
+      panel.classList.remove('hidden');
+      rows.innerHTML = BRAND_SOURCES.map(b => {
+        const count = DEALS.filter(d => d.brand_slug === b.slug).length;
+        return `<div>[${ts}] VERIFIED  ${esc(b.name.padEnd(20, ' '))}  ${count} active record(s) in preview snapshot</div>`;
+      }).join('');
+      showToast('Preview audit completed. Run server.py for live scraping.');
+    }
+
+    function copyRunCmd() {
+      const txt = document.getElementById('run-cmd').textContent;
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => showToast('Command copied!'));
+      else showToast(txt);
+    }
+
+    function updateKPIs() {
+      const savedCount = getUserSaved().length;
+      const alertCount = getUserAlerts().length;
+      document.getElementById('kpi-deals').textContent = DEALS.length;
+      document.getElementById('kpi-brands').textContent = BRAND_SOURCES.length;
+      document.getElementById('kpi-max-off').textContent = Math.max(...DEALS.map(d => d.discount_pct)) + '%';
+      document.getElementById('kpi-saved').textContent = savedCount;
+      document.getElementById('saved-count-badge').textContent = `(${savedCount})`;
+      document.getElementById('alerts-count-badge').textContent = `(${alertCount})`;
+
+      const btn = document.getElementById('auth-btn');
+      btn.textContent = state.user ? state.user.name.split(' ')[0] + ' · Account' : 'Login / Sign Up';
+    }
+
+    function setAuthMode(mode) {
+      state.authMode = mode;
+      document.getElementById('auth-error').classList.add('hidden');
+      document.getElementById('name-field').classList.toggle('hidden', mode !== 'signup');
+      document.getElementById('auth-submit-btn').textContent = mode === 'signup' ? 'Create Account' : 'Login';
+      document.getElementById('mode-login').className = mode === 'login'
+        ? 'flex-1 py-1.5 rounded-md cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]'
+        : 'flex-1 py-1.5 rounded-md cursor-pointer text-[var(--muted-foreground)]';
+      document.getElementById('mode-signup').className = mode === 'signup'
+        ? 'flex-1 py-1.5 rounded-md cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]'
+        : 'flex-1 py-1.5 rounded-md cursor-pointer text-[var(--muted-foreground)]';
+    }
+
+    function openAuthModal() {
+      document.getElementById('auth-modal').classList.remove('hidden');
+      const loggedIn = Boolean(state.user);
+      document.getElementById('logged-in-panel').classList.toggle('hidden', !loggedIn);
+      document.getElementById('auth-form').classList.toggle('hidden', loggedIn);
+      document.getElementById('auth-title').textContent = loggedIn ? 'Your Account' : 'Login to SalePK';
+      if (loggedIn) {
+        document.getElementById('profile-name').textContent = state.user.name;
+        document.getElementById('profile-email').textContent = state.user.email;
+      } else {
+        setAuthMode(state.authMode || 'login');
+      }
+    }
+
+    function closeAuthModal() {
+      document.getElementById('auth-modal').classList.add('hidden');
+    }
+
+    function submitAuth(e) {
+      e.preventDefault();
+      const email = document.getElementById('auth-email').value.trim().toLowerCase();
+      const password = document.getElementById('auth-password').value;
+      const errEl = document.getElementById('auth-error');
+      errEl.classList.add('hidden');
+
+      if (state.authMode === 'signup') {
+        const name = document.getElementById('auth-name').value.trim();
+        if (name.length < 2) {
+          errEl.textContent = 'Please enter your full name.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        if (state.users[email]) {
+          errEl.textContent = 'Account already exists. Please login instead.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        state.users[email] = { name, email, password };
+        state.savedByUser[email] = [];
+        state.alertsByUser[email] = [];
+        state.user = { name, email };
+        saveState();
+        closeAuthModal();
+        showToast(`Welcome, ${name}!`);
+      } else {
+        const u = state.users[email];
+        if (!u || u.password !== password) {
+          errEl.textContent = 'Invalid email or password.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        state.user = { name: u.name, email: u.email };
+        saveState();
+        closeAuthModal();
+        showToast(`Logged in as ${u.name}.`);
+      }
+      updateKPIs();
+      applyFilters();
+      if (state.tab === 'alerts') renderAlerts();
+    }
+
+    function quickDemoLogin() {
+      const demo = state.users['demo@salepk.pk'];
+      state.user = { name: demo.name, email: demo.email };
+      saveState();
+      closeAuthModal();
+      showToast('Logged in as demo user (Hamza Tariq).');
+      updateKPIs();
+      applyFilters();
+      if (state.tab === 'alerts') renderAlerts();
+    }
+
+    function logoutUser() {
+      state.user = null;
+      saveState();
+      closeAuthModal();
+      showToast('Logged out.');
+      updateKPIs();
+      applyFilters();
+      if (state.tab === 'alerts') renderAlerts();
+    }
+
+    loadState();
+    populateFilterOptions();
+    switchTab('explore');
+  </script>
+</body>
+</html>

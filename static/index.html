@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SalePK — Pakistan Brand Sales &amp; Discount Radar</title>
+  <meta name="description" content="Live Pakistani brand sale tracker with auto Shopify collection syncing, user login, brand filters including Lama Retail, saved deals, alerts, and owner controls." />
+  <meta name="theme-color" content="#147a50" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/png" href="/icons/favicon-64.png" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: hsl(210, 20%, 98%);
+      --card: hsl(0, 0%, 100%);
+      --border: hsl(214, 18%, 89%);
+      --text: hsl(222, 32%, 14%);
+      --muted: hsl(215, 14%, 44%);
+      --primary: hsl(156, 72%, 28%);
+      --primary-hover: hsl(156, 72%, 22%);
+      --primary-fg: hsl(0, 0%, 100%);
+      --danger: hsl(0, 68%, 48%);
+      --badge-hot: hsl(15, 85%, 48%);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 20px 16px 56px; }
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border);
+    }
+    .brand-mark { display: flex; align-items: center; gap: 12px; }
+    .logo-img { width: 42px; height: 42px; border-radius: 10px; object-fit: cover; display: block; }
+    h1 { font-size: 1.25rem; margin: 0; letter-spacing: -0.02em; }
+    .subtitle { margin: 0; font-size: 0.78rem; color: var(--muted); }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button, select, input {
+      font: inherit; font-size: 0.875rem; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      padding: 8px 12px;
+    }
+    button { cursor: pointer; font-weight: 500; transition: background 140ms ease, opacity 140ms ease; }
+    button.primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    button.primary:hover { background: var(--primary-hover); }
+    button.ghost { background: transparent; color: var(--muted); }
+    button.ghost:hover { color: var(--text); }
+    button.danger { color: var(--danger); }
+    nav.tabs { display: flex; gap: 6px; margin: 18px 0 14px; overflow-x: auto; padding-bottom: 2px; }
+    nav.tabs button { white-space: nowrap; }
+    nav.tabs button.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .panel {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px; margin-bottom: 16px;
+    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .kpi span { display: block; font-size: 0.75rem; color: var(--muted); }
+    .kpi strong { font-size: 1.35rem; letter-spacing: -0.02em; }
+    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 0.75rem; color: var(--muted); font-weight: 500; }
+    .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-top: 10px; }
+    .chip { border-radius: 999px; padding: 5px 12px; font-size: 0.78rem; white-space: nowrap; }
+    .chip.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+      transition: transform 140ms ease, border-color 140ms ease;
+    }
+    .card:hover { transform: translateY(-2px); border-color: var(--primary); }
+    .card-top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+    .brand-link { color: var(--primary); font-weight: 600; font-size: 0.8rem; background: none; border: 0; padding: 0; }
+    .badge {
+      background: var(--primary); color: var(--primary-fg); font-size: 0.72rem;
+      font-weight: 700; padding: 3px 8px; border-radius: 6px; white-space: nowrap;
+    }
+    .badge.hot { background: var(--badge-hot); }
+    .card h3 { margin: 4px 0 2px; font-size: 0.95rem; line-height: 1.35; }
+    .meta { font-size: 0.75rem; color: var(--muted); margin: 0; }
+    .price-row { display: flex; align-items: baseline; gap: 8px; }
+    .price { font-size: 1.1rem; font-weight: 700; }
+    .old-price { font-size: 0.8rem; color: var(--muted); text-decoration: line-through; }
+    .card-actions { display: flex; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border); }
+    .card-actions a {
+      flex: 1; text-align: center; text-decoration: none; padding: 8px 10px;
+      border-radius: 8px; background: var(--primary); color: var(--primary-fg);
+      font-size: 0.8rem; font-weight: 600;
+    }
+    .hidden { display: none !important; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      display: grid; place-items: center; padding: 16px; z-index: 50;
+    }
+    .modal {
+      width: 100%; max-width: 400px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .alert-item {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; padding: 12px 14px; border: 1px solid var(--border);
+      border-radius: 10px; background: var(--card); margin-bottom: 8px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 0.75rem; }
+    .error-text { color: var(--danger); font-size: 0.8rem; margin: 0; }
+    .toast {
+      position: fixed; bottom: 18px; right: 18px; background: var(--text); color: #fff;
+      padding: 10px 14px; border-radius: 8px; font-size: 0.82rem; z-index: 60;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand-mark">
+        <img class="logo-img" src="/icons/icon-192.png" alt="SalePK logo" />
+        <div>
+          <div style="display:flex; flex-wrap:wrap; align-items:baseline; gap:6px;">
+            <h1>SalePK Radar</h1>
+            <span style="font-size:0.75rem; font-weight:500; color:var(--muted); white-space:nowrap;">by ZaidSarfarazkhan</span>
+          </div>
+          <p class="subtitle">Live Pakistan Brand Sales &amp; Discount Tracker</p>
+        </div>
+      </div>
+      <div class="row">
+        <button id="install-btn" class="hidden" onclick="installPWA()">Install App</button>
+        <button id="sync-btn" class="hidden" onclick="triggerSync()">Sync Live Sales</button>
+        <button id="auth-btn" class="primary" onclick="openAuth()">Login / Sign Up</button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button id="tab-explore" class="active" onclick="switchTab('explore')">All Sales</button>
+      <button id="tab-saved" onclick="switchTab('saved')">Saved Deals</button>
+      <button id="tab-alerts" onclick="switchTab('alerts')">Sale Alerts</button>
+      <button id="tab-sync" onclick="switchTab('sync')">Sync Logs</button>
+      <button id="tab-owner" class="hidden" onclick="switchTab('owner')">Owner Control</button>
+    </nav>
+
+    <section id="view-deals">
+      <div class="panel">
+        <div class="row">
+          <input id="f-q" type="search" placeholder="Search Lama, hoodie, jacket, kurta, shoes..." style="flex:1; min-width:220px;" oninput="debouncedLoad()" />
+          <button onclick="resetFilters()">Reset</button>
+        </div>
+        <div id="brand-chips" class="chips"></div>
+        <div class="filters">
+          <div class="field">
+            <label for="f-brand">Brand</label>
+            <select id="f-brand" onchange="loadDeals()"><option value="">All Brands</option></select>
+          </div>
+          <div class="field">
+            <label for="f-gender">Gender</label>
+            <select id="f-gender" onchange="loadDeals()">
+              <option value="">All</option>
+              <option value="Women">Women</option>
+              <option value="Men">Men</option>
+              <option value="Kids">Kids</option>
+              <option value="Unisex">Unisex</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-city">City</label>
+            <select id="f-city" onchange="loadDeals()">
+              <option value="">All Pakistan</option>
+              <option>Lahore</option><option>Karachi</option><option>Islamabad</option>
+              <option>Rawalpindi</option><option>Faisalabad</option><option>Multan</option>
+              <option>Peshawar</option><option>Quetta</option><option>Hyderabad</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-discount">Min Discount</label>
+            <select id="f-discount" onchange="loadDeals()">
+              <option value="0">Any %</option>
+              <option value="20">20%+ OFF</option>
+              <option value="30">30%+ OFF</option>
+              <option value="40">40%+ OFF</option>
+              <option value="50">50%+ OFF</option>
+              <option value="60">60%+ OFF</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-sort">Sort</label>
+            <select id="f-sort" onchange="loadDeals()">
+              <option value="discount_desc">Highest Discount</option>
+              <option value="price_asc">Lowest Price</option>
+              <option value="price_desc">Highest Price</option>
+              <option value="newest">Recently Synced</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <p id="summary" class="meta" style="margin-bottom:10px;"></p>
+      <div id="deals-grid" class="grid"></div>
+    </section>
+
+    <section id="view-alerts" class="hidden">
+      <div class="panel">
+        <h2 style="margin:0 0 8px; font-size:1rem;">Create Sale Alert</h2>
+        <form onsubmit="addAlert(event)" class="filters">
+          <div class="field">
+            <label for="a-brand">Brand</label>
+            <select id="a-brand"><option value="">Any Brand</option></select>
+          </div>
+          <div class="field">
+            <label for="a-discount">Min Discount %</label>
+            <select id="a-discount">
+              <option value="20">20%+</option>
+              <option value="30">30%+</option>
+              <option value="40" selected>40%+</option>
+              <option value="50">50%+</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="a-city">City</label>
+            <select id="a-city">
+              <option value="">All Pakistan</option>
+              <option>Lahore</option><option>Karachi</option><option>Islamabad</option>
+              <option>Rawalpindi</option><option>Multan</option><option>Faisalabad</option>
+            </select>
+          </div>
+          <div class="field" style="justify-content:flex-end;">
+            <button type="submit" class="primary">+ Create Alert</button>
+          </div>
+        </form>
+      </div>
+      <div id="alerts-list"></div>
+    </section>
+
+    <section id="view-sync" class="hidden">
+      <div class="panel" style="overflow-x:auto;">
+        <h2 style="margin:0 0 10px; font-size:1rem;">Recent Live Collector Runs</h2>
+        <table>
+          <thead><tr><th>Time (UTC)</th><th>Brand</th><th>Status</th><th>Items</th><th>Message</th></tr></thead>
+          <tbody id="sync-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- OWNER CONTROL PANEL (Admin Only) -->
+    <section id="view-owner" class="hidden">
+      <div id="owner-kpis" class="kpi-grid"></div>
+
+      <div class="panel">
+        <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+          <h2 style="margin:0; font-size:1rem;">Post a Manual Sale (Any Brand / Mall / Local Shop)</h2>
+          <button class="primary" onclick="triggerSync()">Run Live Scraper Now</button>
+        </div>
+        <form onsubmit="postManualDeal(event)" class="filters">
+          <div class="field">
+            <label for="m-brand">Brand / Shop Name</label>
+            <input id="m-brand" required placeholder="e.g. Lama Retail / Khaadi" />
+          </div>
+          <div class="field">
+            <label for="m-title">Sale Title</label>
+            <input id="m-title" required placeholder="e.g. Emporium Mall Flat 50% Off" />
+          </div>
+          <div class="field">
+            <label for="m-discount">Discount %</label>
+            <input id="m-discount" type="number" min="1" max="95" required placeholder="50" />
+          </div>
+          <div class="field">
+            <label for="m-sale-price">Sale Price (PKR, optional)</label>
+            <input id="m-sale-price" type="number" min="0" placeholder="2500" />
+          </div>
+          <div class="field">
+            <label for="m-orig-price">Original Price (PKR, optional)</label>
+            <input id="m-orig-price" type="number" min="0" placeholder="5000" />
+          </div>
+          <div class="field">
+            <label for="m-category">Category</label>
+            <select id="m-category">
+              <option>Western Wear</option><option>Eastern Wear</option><option>Outerwear</option>
+              <option>Footwear</option><option>Footwear &amp; Bags</option><option>Fragrances</option>
+              <option>Electronics</option><option>Grocery &amp; Mall</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="m-gender">Gender</label>
+            <select id="m-gender"><option>Unisex</option><option>Women</option><option>Men</option><option>Kids</option></select>
+          </div>
+          <div class="field">
+            <label for="m-cities">Cities (comma separated)</label>
+            <input id="m-cities" value="Lahore,Karachi,Islamabad" />
+          </div>
+          <div class="field">
+            <label for="m-url">Official Link (optional)</label>
+            <input id="m-url" type="url" placeholder="https://..." />
+          </div>
+          <div class="field" style="justify-content:flex-end;">
+            <button type="submit" class="primary">+ Publish Sale</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel" style="overflow-x:auto;">
+        <h2 style="margin:0 0 10px; font-size:1rem;">Registered Users</h2>
+        <table>
+          <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Joined (UTC)</th></tr></thead>
+          <tbody id="owner-users-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div id="auth-modal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="row" style="justify-content:space-between;">
+        <h2 id="auth-heading" style="margin:0; font-size:1.1rem;">Login</h2>
+        <button class="ghost" onclick="closeAuth()">&times;</button>
+      </div>
+      <div id="profile-box" class="hidden">
+        <p id="profile-info" style="margin:0 0 10px; font-size:0.9rem;"></p>
+        <button class="danger" style="width:100%;" onclick="logout()">Logout</button>
+      </div>
+      <form id="auth-form" onsubmit="submitAuth(event)" style="display:flex; flex-direction:column; gap:10px;">
+        <div class="row">
+          <button type="button" id="m-login" class="primary" style="flex:1;" onclick="setMode('login')">Login</button>
+          <button type="button" id="m-reg" style="flex:1;" onclick="setMode('register')">Sign Up</button>
+        </div>
+        <input id="auth-name" class="hidden" type="text" placeholder="Full Name" />
+        <input id="auth-email" type="email" required placeholder="Email Address" />
+        <input id="auth-pass" type="password" required minlength="6" placeholder="Password (min 6 chars)" />
+        <p id="auth-err" class="error-text hidden"></p>
+        <button type="submit" id="auth-sub" class="primary">Login</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    let token = localStorage.getItem('salepk_token') || '';
+    let user = null;
+    let currentTab = 'explore';
+    let authMode = 'login';
+    let brands = [];
+    let debounceTimer;
+    let deferredInstallPrompt = null;
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.getElementById('install-btn').classList.remove('hidden');
+    });
+
+    async function installPWA() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      document.getElementById('install-btn').classList.add('hidden');
+    }
+
+    async function api(path, opts = {}) {
+      const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
+      if (token) headers.Authorization = 'Bearer ' + token;
+      const res = await fetch(path, { ...opts, headers });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
+      return data;
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.classList.remove('hidden');
+      clearTimeout(window.__tt); window.__tt = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+
+    function isAdmin() { return Boolean(user && user.role === 'admin'); }
+
+    async function init() {
+      if (token) {
+        try { user = (await api('/api/auth/me')).user; } catch { token = ''; localStorage.removeItem('salepk_token'); }
+      }
+      updateAuthUI();
+      await loadBrands();
+      await loadDeals();
+    }
+
+    function updateAuthUI() {
+      document.getElementById('auth-btn').textContent = user ? user.name.split(' ')[0] + (isAdmin() ? ' (Owner)' : ' · Account') : 'Login / Sign Up';
+      document.getElementById('tab-owner').classList.toggle('hidden', !isAdmin());
+      document.getElementById('sync-btn').classList.toggle('hidden', !isAdmin());
+    }
+
+    async function loadBrands() {
+      brands = (await api('/api/brands')).brands;
+      const fb = document.getElementById('f-brand');
+      const ab = document.getElementById('a-brand');
+      fb.innerHTML = '<option value="">All Brands</option>' + brands.map(b => `<option value="${esc(b.brand_slug)}">${esc(b.brand)} (${b.deal_count})</option>`).join('');
+      ab.innerHTML = '<option value="">Any Brand</option>' + brands.map(b => `<option value="${esc(b.brand)}">${esc(b.brand)}</option>`).join('');
+      renderChips();
+    }
+
+    function renderChips() {
+      const active = document.getElementById('f-brand').value;
+      const items = [{ brand_slug: '', brand: 'All Brands' }, ...brands.slice(0, 8)];
+      document.getElementById('brand-chips').innerHTML = items.map(b =>
+        `<button class="chip ${active === b.brand_slug ? 'active' : ''}" onclick="pickBrand('${esc(b.brand_slug)}')">${esc(b.brand)}</button>`
+      ).join('');
+    }
+
+    function pickBrand(slug) {
+      document.getElementById('f-brand').value = slug;
+      if (currentTab !== 'explore' && currentTab !== 'saved') switchTab('explore');
+      else loadDeals();
+    }
+
+    function debouncedLoad() {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(loadDeals, 220);
+    }
+
+    function resetFilters() {
+      document.getElementById('f-q').value = '';
+      document.getElementById('f-brand').value = '';
+      document.getElementById('f-gender').value = '';
+      document.getElementById('f-city').value = '';
+      document.getElementById('f-discount').value = '0';
+      document.getElementById('f-sort').value = 'discount_desc';
+      loadDeals();
+    }
+
+    async function loadDeals() {
+      renderChips();
+      const params = new URLSearchParams();
+      const q = document.getElementById('f-q').value.trim();
+      const brand = document.getElementById('f-brand').value;
+      const gender = document.getElementById('f-gender').value;
+      const city = document.getElementById('f-city').value;
+      const minD = document.getElementById('f-discount').value;
+      const sort = document.getElementById('f-sort').value;
+      if (q) params.set('q', q);
+      if (brand) params.set('brand', brand);
+      if (gender) params.set('gender', gender);
+      if (city) params.set('city', city);
+      if (minD !== '0') params.set('min_discount', minD);
+      if (sort) params.set('sort', sort);
+      if (currentTab === 'saved') params.set('saved_only', '1');
+
+      const grid = document.getElementById('deals-grid');
+      if (currentTab === 'saved' && !user) {
+        document.getElementById('summary').textContent = 'Login required';
+        grid.innerHTML = `<div class="panel" style="grid-column:1/-1; text-align:center;">Please login to view your saved deals.</div>`;
+        return;
+      }
+
+      const data = await api('/api/deals?' + params.toString());
+      document.getElementById('summary').textContent = `Showing ${data.count} deal${data.count === 1 ? '' : 's'}`;
+      if (!data.deals.length) {
+        grid.innerHTML = `<div class="panel" style="grid-column:1/-1; text-align:center;">No matching deals found.</div>`;
+        return;
+      }
+
+      grid.innerHTML = data.deals.map(d => {
+        const price = d.sale_price != null
+          ? `<div class="price-row"><span class="price">Rs. ${Number(d.sale_price).toLocaleString('en-PK')}</span>${d.original_price ? `<span class="old-price">Rs. ${Number(d.original_price).toLocaleString('en-PK')}</span>` : ''}</div>`
+          : `<div class="meta">Multiple styles · Check official store</div>`;
+        const delBtn = isAdmin() ? `<button class="danger" onclick="removeDeal(${d.id})">Delete</button>` : '';
+        return `
+          <article class="card">
+            <div>
+              <div class="card-top">
+                <div>
+                  <button class="brand-link" onclick="pickBrand('${esc(d.brand_slug)}')">${esc(d.brand)}</button>
+                  <p class="meta">${esc(d.category)} · ${esc(d.gender)}</p>
+                </div>
+                <span class="badge ${d.discount_pct >= 50 ? 'hot' : ''}">${d.sale_price == null ? 'Up to ' : ''}${d.discount_pct}% OFF</span>
+              </div>
+              <h3>${esc(d.title)}</h3>
+              <p class="meta">${esc(d.sale_label)} · ${esc(d.city_scope)}</p>
+            </div>
+            <div>
+              ${price}
+              <div class="card-actions" style="margin-top:10px;">
+                <a href="${esc(d.product_url)}" target="_blank" rel="noopener noreferrer">View Sale ↗</a>
+                <button onclick="toggleSave(${d.id}, ${d.is_saved ? 'false' : 'true'})">${d.is_saved ? 'Saved' : 'Save'}</button>
+                ${delBtn}
+              </div>
+            </div>
+          </article>`;
+      }).join('');
+    }
+
+    async function toggleSave(dealId, save) {
+      if (!user) { openAuth(); return toast('Login required to save deals.'); }
+      await api('/api/saved/' + dealId, { method: save ? 'POST' : 'DELETE', body: save ? '{}' : undefined });
+      toast(save ? 'Deal saved.' : 'Removed from saved.');
+      loadDeals();
+    }
+
+    async function removeDeal(dealId) {
+      if (!isAdmin()) return;
+      try {
+        await api('/api/admin/deals/' + dealId, { method: 'DELETE' });
+        toast('Sale removed.');
+        await loadBrands();
+        await loadDeals();
+      } catch (e) { toast(e.message); }
+    }
+
+    async function loadAlerts() {
+      const box = document.getElementById('alerts-list');
+      if (!user) { box.innerHTML = `<div class="panel">Login to create and manage sale alerts.</div>`; return; }
+      const { alerts } = await api('/api/alerts');
+      if (!alerts.length) { box.innerHTML = `<div class="panel">No alerts yet.</div>`; return; }
+      box.innerHTML = alerts.map(a => `
+        <div class="alert-item">
+          <div>
+            <strong>${esc(a.brand || 'All Brands')} · ${a.min_discount}%+ OFF</strong>
+            <p class="meta">${esc(a.city || 'All Pakistan')}</p>
+          </div>
+          <button class="danger" onclick="removeAlert(${a.id})">Delete</button>
+        </div>`).join('');
+    }
+
+    async function addAlert(e) {
+      e.preventDefault();
+      if (!user) { openAuth(); return toast('Login required.'); }
+      await api('/api/alerts', {
+        method: 'POST',
+        body: JSON.stringify({
+          brand: document.getElementById('a-brand').value,
+          min_discount: Number(document.getElementById('a-discount').value),
+          city: document.getElementById('a-city').value
+        })
+      });
+      toast('Alert created.');
+      loadAlerts();
+    }
+
+    async function removeAlert(id) {
+      await api('/api/alerts/' + id, { method: 'DELETE' });
+      loadAlerts();
+    }
+
+    async function loadSyncLogs() {
+      const { logs } = await api('/api/sync/status');
+      const tb = document.getElementById('sync-tbody');
+      if (!logs.length) {
+        tb.innerHTML = '<tr><td colspan="5" class="meta">No live sync runs yet. Owner can trigger sync anytime.</td></tr>';
+        return;
+      }
+      tb.innerHTML = logs.map(l => `<tr><td>${esc(l.synced_at)}</td><td>${esc(l.brand)}</td><td>${esc(l.status)}</td><td>${l.items_found}</td><td>${esc(l.message)}</td></tr>`).join('');
+    }
+
+    async function loadOwnerPanel() {
+      if (!isAdmin()) return;
+      const [stats, usersData] = await Promise.all([api('/api/admin/overview'), api('/api/admin/users')]);
+      document.getElementById('owner-kpis').innerHTML = `
+        <div class="kpi"><span>Registered Users</span><strong>${stats.users_count}</strong></div>
+        <div class="kpi"><span>Active Deals</span><strong>${stats.deals_count}</strong></div>
+        <div class="kpi"><span>Brands</span><strong>${stats.brands_count}</strong></div>
+        <div class="kpi"><span>Live Scraped</span><strong>${stats.live_deals_count}</strong></div>
+        <div class="kpi"><span>Owner Posted</span><strong>${stats.manual_deals_count}</strong></div>
+        <div class="kpi"><span>Saved / Alerts</span><strong>${stats.saved_count} / ${stats.alerts_count}</strong></div>
+      `;
+      document.getElementById('owner-users-tbody').innerHTML = usersData.users.map(u =>
+        `<tr><td>${u.id}</td><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td><strong>${esc(u.role)}</strong></td><td>${esc(u.created_at)}</td></tr>`
+      ).join('');
+    }
+
+    async function postManualDeal(e) {
+      e.preventDefault();
+      try {
+        await api('/api/admin/deals', {
+          method: 'POST',
+          body: JSON.stringify({
+            brand: document.getElementById('m-brand').value,
+            title: document.getElementById('m-title').value,
+            discount_pct: Number(document.getElementById('m-discount').value),
+            sale_price: document.getElementById('m-sale-price').value || null,
+            original_price: document.getElementById('m-orig-price').value || null,
+            category: document.getElementById('m-category').value,
+            gender: document.getElementById('m-gender').value,
+            cities: document.getElementById('m-cities').value,
+            product_url: document.getElementById('m-url').value
+          })
+        });
+        toast('New sale published live!');
+        e.target.reset();
+        await loadBrands();
+        await loadOwnerPanel();
+      } catch (err) { toast(err.message); }
+    }
+
+    async function triggerSync() {
+      try {
+        await api('/api/sync', { method: 'POST', body: '{}' });
+        toast('Live sync started in background!');
+        setTimeout(() => { loadBrands(); loadDeals(); if (currentTab === 'sync') loadSyncLogs(); }, 2500);
+      } catch (e) { toast(e.message); }
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      ['explore', 'saved', 'alerts', 'sync', 'owner'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+      });
+      document.getElementById('view-deals').classList.toggle('hidden', tab !== 'explore' && tab !== 'saved');
+      document.getElementById('view-alerts').classList.toggle('hidden', tab !== 'alerts');
+      document.getElementById('view-sync').classList.toggle('hidden', tab !== 'sync');
+      document.getElementById('view-owner').classList.toggle('hidden', tab !== 'owner');
+      if (tab === 'explore' || tab === 'saved') loadDeals();
+      if (tab === 'alerts') loadAlerts();
+      if (tab === 'sync') loadSyncLogs();
+      if (tab === 'owner') loadOwnerPanel();
+    }
+
+    function openAuth() {
+      document.getElementById('auth-modal').classList.remove('hidden');
+      document.getElementById('profile-box').classList.toggle('hidden', !user);
+      document.getElementById('auth-form').classList.toggle('hidden', Boolean(user));
+      document.getElementById('auth-heading').textContent = user ? 'Account' : 'Login to SalePK';
+      if (user) document.getElementById('profile-info').textContent = `${user.name} (${user.email}) · Role: ${user.role}`;
+      else setMode(authMode);
+    }
+
+    function closeAuth() { document.getElementById('auth-modal').classList.add('hidden'); }
+
+    function setMode(m) {
+      authMode = m;
+      document.getElementById('auth-name').classList.toggle('hidden', m !== 'register');
+      document.getElementById('auth-sub').textContent = m === 'register' ? 'Create Account' : 'Login';
+      document.getElementById('m-login').classList.toggle('primary', m === 'login');
+      document.getElementById('m-reg').classList.toggle('primary', m === 'register');
+      document.getElementById('auth-err').classList.add('hidden');
+    }
+
+    async function submitAuth(e) {
+      e.preventDefault();
+      const err = document.getElementById('auth-err');
+      err.classList.add('hidden');
+      try {
+        const body = { email: document.getElementById('auth-email').value, password: document.getElementById('auth-pass').value };
+        if (authMode === 'register') body.name = document.getElementById('auth-name').value;
+        const data = await api('/api/auth/' + authMode, { method: 'POST', body: JSON.stringify(body) });
+        token = data.token; user = data.user;
+        localStorage.setItem('salepk_token', token);
+        updateAuthUI(); closeAuth();
+        toast('Welcome, ' + user.name + (isAdmin() ? ' (Owner Control Enabled)' : '!'));
+        loadDeals();
+      } catch (ex) {
+        err.textContent = ex.message; err.classList.remove('hidden');
+      }
+    }
+
+    async function logout() {
+      try { await api('/api/auth/logout', { method: 'POST', body: '{}' }); } catch {}
+      token = ''; user = null; localStorage.removeItem('salepk_token');
+      updateAuthUI(); closeAuth(); toast('Logged out.');
+      if (currentTab === 'owner') switchTab('explore');
+      else loadDeals();
+    }
+
+    init();
+  </script>
+</body>
+</html>

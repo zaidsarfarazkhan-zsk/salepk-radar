@@ -1,0 +1,28 @@
+{
+  "appId": "pk.salepk.app",
+  "appName": "SalePK Radar",
+  "webDir": "../static",
+  "server": {
+    "url": "https://REPLACE_WITH_YOUR_LIVE_DOMAIN",
+    "cleartext": false,
+    "allowNavigation": [
+      "pk.lamaretail.com",
+      "outfitters.com.pk",
+      "*.gulahmedshop.com",
+      "*.breakout.com.pk",
+      "*.junaidjamshed.com",
+      "*.limelight.pk",
+      "sanasafinaz.com",
+      "*.bata.com.pk",
+      "stylo.pk",
+      "*.borjan.com.pk",
+      "shopecs.com"
+    ]
+  },
+  "android": {
+    "allowMixedContent": false
+  },
+  "ios": {
+    "contentInset": "automatic"
+  }
+}

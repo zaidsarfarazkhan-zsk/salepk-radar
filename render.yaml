@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: salepk-tracker
+    runtime: docker
+    plan: starter
+    healthCheckPath: /api/health
+    disk:
+      name: salepk-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: SALEPK_DB_PATH
+        value: /data/salepk.db
+      - key: SALEPK_SYNC_INTERVAL_MINUTES
+        value: "60"
+      - key: SALEPK_FIRST_USER_IS_ADMIN
+        value: "1"
+      - key: SALEPK_OWNER_EMAIL
+        sync: false
+      - key: SALEPK_ADMIN_KEY
+        generateValue: true
