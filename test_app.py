@@ -234,6 +234,72 @@ class TestSalePKTracker(unittest.TestCase):
 
         self.assertGreaterEqual(len(get_brands_summary(db_path=self.db_path)), 8)
 
+    def test_security_headers_rate_limit_and_payload_cap(self):
+        server = ThreadingHTTPServer(
+            ("127.0.0.1", 0),
+            make_handler(self.db_path, scheduler=None, auth_rate_limit=2, rate_window_seconds=60),
+        )
+        port = server.server_address[1]
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        base = f"http://127.0.0.1:{port}"
+        try:
+            with urllib.request.urlopen(base + "/api/deals", timeout=5) as r:
+                self.assertEqual(r.headers.get("X-Frame-Options"), "DENY")
+                self.assertEqual(r.headers.get("X-Content-Type-Options"), "nosniff")
+                self.assertIn("frame-ancestors 'none'", r.headers.get("Content-Security-Policy", ""))
+                self.assertEqual(r.headers.get("Server"), "SalePK")
+
+            def post_login(body_bytes: bytes):
+                req = urllib.request.Request(
+                    base + "/api/auth/login",
+                    data=body_bytes,
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                try:
+                    with urllib.request.urlopen(req, timeout=5) as r:
+                        return r.status, r.headers
+                except urllib.error.HTTPError as e:
+                    return e.code, e.headers
+
+            # First 2 login attempts return 401 (no-store); 3rd returns 429 rate limited
+            st1, h1 = post_login(b'{"email":"a@b.pk","password":"wrongpassword"}')
+            self.assertEqual(st1, 401)
+            self.assertEqual(h1.get("Cache-Control"), "no-store")
+            st2, _ = post_login(b'{"email":"a@b.pk","password":"wrongpassword"}')
+            self.assertEqual(st2, 401)
+            st3, h3 = post_login(b'{"email":"a@b.pk","password":"wrongpassword"}')
+            self.assertEqual(st3, 429)
+            self.assertIsNotNone(h3.get("Retry-After"))
+
+            # Oversized payload rejected with 413
+            server2 = ThreadingHTTPServer(
+                ("127.0.0.1", 0),
+                make_handler(self.db_path, scheduler=None, auth_rate_limit=10, rate_window_seconds=60),
+            )
+            p2 = server2.server_address[1]
+            t2 = threading.Thread(target=server2.serve_forever, daemon=True)
+            t2.start()
+            try:
+                big = b'{"x":"' + (b"a" * 70_000) + b'"}'
+                r_big = urllib.request.Request(
+                    f"http://127.0.0.1:{p2}/api/auth/login",
+                    data=big,
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                with self.assertRaises(urllib.error.HTTPError) as ctx:
+                    urllib.request.urlopen(r_big, timeout=5)
+                self.assertEqual(ctx.exception.code, 413)
+            finally:
+                server2.shutdown()
+                server2.server_close()
+        finally:
+            server.shutdown()
+            server.server_close()
+
 
 if __name__ == "__main__":
     unittest.main()
+

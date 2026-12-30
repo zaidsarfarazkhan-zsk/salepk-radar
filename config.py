@@ -15,7 +15,15 @@ REQUEST_TIMEOUT_SECONDS = int(os.environ.get("SALEPK_TIMEOUT", "12"))
 OWNER_EMAIL = os.environ.get("SALEPK_OWNER_EMAIL", "").strip().lower()
 ADMIN_API_KEY = os.environ.get("SALEPK_ADMIN_KEY", "").strip()
 FIRST_USER_IS_ADMIN = os.environ.get("SALEPK_FIRST_USER_IS_ADMIN", "1") == "1"
-ALLOWED_ORIGINS = os.environ.get("SALEPK_ALLOWED_ORIGINS", "*")
+# Set to your exact frontend origin (e.g. "https://salepk.pk") in production.
+# Leaving empty disables cross-origin API access (same-origin only).
+ALLOWED_ORIGINS = os.environ.get("SALEPK_ALLOWED_ORIGINS", "").strip()
+
+# Brute-force / abuse protection (requests per window per IP)
+RATE_LIMIT_WINDOW_SECONDS = int(os.environ.get("SALEPK_RATE_WINDOW", "60"))
+RATE_LIMIT_AUTH_MAX = int(os.environ.get("SALEPK_RATE_AUTH_MAX", "15"))
+RATE_LIMIT_API_MAX = int(os.environ.get("SALEPK_RATE_API_MAX", "120"))
+MAX_JSON_BODY_BYTES = int(os.environ.get("SALEPK_MAX_BODY_BYTES", "65536"))
 
 USER_AGENT = (
     "Mozilla/5.0 (compatible; SalePKTracker/1.0; +https://github.com/salepk-tracker)"
